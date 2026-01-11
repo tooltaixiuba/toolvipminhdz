@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MINH DZ MD5</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI";
+  background:#f4f8fb;
+  color:#1c1c1e;
+}
+
+.container{
+  max-width:430px;
+  margin:auto;
+  padding:18px;
+}
+
+h1{
+  text-align:center;
+  font-size:26px;
+  margin-bottom:14px;
+  color:#0a84ff;
+}
+
+.card{
+  background:#ffffff;
+  border-radius:22px;
+  padding:18px;
+  box-shadow:0 8px 20px rgba(0,0,0,.08);
+}
+
+input{
+  width:100%;
+  padding:16px;
+  font-size:17px;
+  border-radius:18px;
+  border:1px solid #dce3ec;
+  outline:none;
+  margin-bottom:14px;
+}
+
+button{
+  width:100%;
+  padding:18px;
+  font-size:18px;
+  border-radius:20px;
+  border:none;
+  background:#0a84ff;
+  color:white;
+  font-weight:700;
+}
+
+button:active{transform:scale(.97)}
+
+.loading{
+  display:none;
+  text-align:center;
+  margin-top:14px;
+  color:#555;
+}
+
+.split{
+  display:flex;
+  gap:12px;
+  margin-top:18px;
+}
+
+.box{
+  flex:1;
+  padding:16px;
+  border-radius:18px;
+  text-align:center;
+  font-weight:700;
+}
+
+.tai{background:#e8f4ff;color:#007aff}
+.xiu{background:#fff0f0;color:#ff3b30}
+
+/* KẾT QUẢ */
+.result{
+  margin-top:18px;
+  padding:20px;
+  border-radius:22px;
+  text-align:center;
+  font-size:22px;
+  font-weight:800;
+  display:none;
+  color:white;
+}
+
+.result.tai{
+  background:linear-gradient(180deg,#0a84ff,#0057d9);
+}
+
+.result.xiu{
+  background:linear-gradient(180deg,#ff453a,#c81e1e);
+}
+
+.stats{
+  margin-top:16px;
+  background:#f2f6fb;
+  padding:14px;
+  border-radius:16px;
+  font-size:15px;
+}
+
+.footer{
+  text-align:center;
+  margin-top:18px;
+  font-size:14px;
+  color:#777;
+}
+
+/* MODAL */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,.45);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:999;
+}
+.modal-box{
+  background:#fff;
+  width:90%;
+  max-width:320px;
+  padding:20px;
+  border-radius:18px;
+  text-align:center;
+}
+.modal-box h3{
+  margin:0 0 10px;
+}
+.modal-box a{
+  display:inline-block;
+  margin:10px 0;
+  color:#0a84ff;
+  font-weight:700;
+  text-decoration:none;
+}
+.modal-box button{
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="modal" id="modal">
+  <div class="modal-box">
+    <h3 id="modalTitle">🔒 Thông báo</h3>
+    <div id="modalMsg"></div>
+    <a id="teleLink" href="tg://resolve?domain=hieutubi">👉 Telegram: @hieutubi</a>
+    <button onclick="closeModal()">OK</button>
+  </div>
+</div>
+
+<div class="container">
+  <h1>🎲MINH MD5 VIP</h1>
+
+  <div class="card">
+    <input id="key" placeholder="🔑 Nhập key truy cập">
+    <input id="md5" placeholder="Nhập MD5 (32 ký tự)">
+    <button onclick="duDoan()">🎲 DỰ ĐOÁN MD5</button>
+
+    <div class="loading" id="loading">⏳ Đang phân tích ...</div>
+
+    <div class="split">
+      <div class="box tai">🔵 TÀI<br><span id="taiPercent">0%</span></div>
+      <div class="box xiu">🔴 XỈU<br><span id="xiuPercent">0%</span></div>
+    </div>
+
+    <div class="result" id="result"></div>
+
+    <div class="stats">
+      📊 Số lần phân tích: <b id="count">0</b><br>
+      📈 Tỉ lệ thắng: <b id="winrate">0%</b>
+    </div>
+  </div>
+
+  <div class="footer">Minh dz VIP • MD5 TOOL 🚀</div>
+</div>
+
+<script>
+const KEY_ADMIN = "minhviphihi";
+const KEY_EXPIRE = "2027-01-31"; // 🔥 đổi ngày tại đây
+
+let soLan = 0, soLanThang = 0;
+
+function showModal(msg){
+  document.getElementById("modalMsg").innerHTML = msg;
+  document.getElementById("modal").style.display="flex";
+}
+function closeModal(){
+  document.getElementById("modal").style.display="none";
+}
+
+function duDoan(){
+  const key = document.getElementById("key").value.trim();
+  const today = new Date().toISOString().slice(0,10);
+
+  if(today > KEY_EXPIRE){
+    showModal("⏰ <b>Key đã hết hạn</b><br>Vui lòng liên hệ admin để gia hạn");
+    return;
+  }
+
+  if(key !== KEY_ADMIN){
+    showModal("❌ <b>Key không hợp lệ</b><br>Vui lòng mua key để sử dụng");
+    return;
+  }
+
+  const md5 = document.getElementById("md5").value.trim().toLowerCase();
+  if(md5.length !== 32){
+    alert("MD5 phải đủ 32 ký tự!");
+    return;
+  }
+
+  document.getElementById("loading").style.display="block";
+  const result = document.getElementById("result");
+  result.style.display="none";
+
+  setTimeout(()=>{
+    document.getElementById("loading").style.display="none";
+
+    let sum=0; for(let c of md5) sum+=parseInt(c,16);
+    let tailSum=0; for(let c of md5.slice(16)) tailSum+=parseInt(c,16);
+
+    let score=(sum*7+tailSum*11)%100;
+    let ketQua=score>=50?"TÀI":"XỈU";
+    let tinCay=Math.min(98,55+Math.abs(score-50));
+
+    let taiP=ketQua==="TÀI"?tinCay:100-tinCay;
+    document.getElementById("taiPercent").innerText=taiP+"%";
+    document.getElementById("xiuPercent").innerText=(100-taiP)+"%";
+
+    soLan++; if(tinCay>=60) soLanThang++;
+    document.getElementById("count").innerText=soLan;
+    document.getElementById("winrate").innerText=Math.round(soLanThang/soLan*100)+"%";
+
+    result.className="result "+(ketQua==="TÀI"?"tai":"xiu");
+    result.innerHTML=`🎯 KẾT QUẢ<br><span style="font-size:36px">${ketQua}</span><br>📊 Độ tin cậy: ${tinCay}%`;
+    result.style.display="block";
+  },1200);
+}
+</script>
+</body>
+</html>
